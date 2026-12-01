@@ -1,7 +1,6 @@
 "use client";
 
 import {
-    Fragment,
     useCallback,
     useEffect,
     useRef,
@@ -16,7 +15,6 @@ import {
     useInView,
     animate,
     MotionConfig,
-    type Variants,
 } from "framer-motion";
 import Link from "next/link";
 import Text from "@/src/components/Text/Text";
@@ -87,94 +85,6 @@ function Rule({ color, delay = 0 }: { color: string; delay?: number }) {
     );
 }
 
-function Handwritten({
-    children,
-    className = "",
-}: {
-    children: ReactNode;
-    className?: string;
-}) {
-    const ref = useRef<HTMLSpanElement>(null);
-    const inView = useInView(ref, { once: true, margin: "0px" });
-
-    return (
-        <span ref={ref} className={className}>
-            <motion.span
-                initial={{ clipPath: "inset(-10% 100% -10% -10%)" }}
-                animate={{
-                    clipPath: inView
-                        ? "inset(-10% -10% -10% -10%)"
-                        : "inset(-10% 100% -10% -10%)",
-                }}
-                transition={{ duration: 1.2, delay: 0.55, ease: EASE }}
-                className="inline-block font-beth-ellen text-[26px] sm:text-[34px] leading-none text-[#7D0103]"
-            >
-                {children}
-            </motion.span>
-        </span>
-    );
-}
-
-const wordVariants: Variants = {
-    hidden: { opacity: 0, y: 16, filter: "blur(4px)" },
-    visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease: EASE } },
-};
-
-function Words({
-    text,
-    className = "",
-    delay = 0,
-    stagger = 0.03,
-    last = false,
-}: {
-    text: string;
-    className?: string;
-    delay?: number;
-    stagger?: number;
-    last?: boolean;
-}) {
-    const lines = text.split("\n");
-
-    return (
-        <motion.p
-            className={`font-sans ${className}`}
-            variants={{ hidden: {}, visible: { transition: { staggerChildren: stagger, delayChildren: delay } } }}
-            initial="hidden"
-            whileInView="visible"
-            viewport={last ? VIEW_END : VIEW}
-        >
-            <span className="sr-only">{text.replace(/\n/g, " ")}</span>
-            <span aria-hidden="true">
-                {lines.map((line, li) => (
-                    <Fragment key={li}>
-                        {li > 0 && <br />}
-                        {line.split(" ").map((word, wi) => (
-                            <Fragment key={wi}>
-                                {wi > 0 && " "}
-                                <motion.span variants={wordVariants} className="inline-block">
-                                    {word}
-                                </motion.span>
-                            </Fragment>
-                        ))}
-                    </Fragment>
-                ))}
-            </span>
-        </motion.p>
-    );
-}
-
-/* ==========================================================================
-   ORNAMENTO — animação Lottie exportada do EffectCraft
-   ========================================================================== */
-
-/**
- * >>> AJUSTES DO ORNAMENTO <<<
- * ORNAMENT_SRC     = caminho do JSON dentro de /public (sem a palavra "public").
- * ORNAMENT_IS_HALF = true  → o JSON tem só a METADE do desenho (renderiza duas
- *                            cópias, a segunda espelhada, como era com o PNG).
- *                    false → o JSON já tem o desenho COMPLETO (uma única cópia).
- * ORNAMENT_SPEED   = velocidade de reprodução (1 = normal, 0.5 = metade, 2 = dobro).
- */
 const ORNAMENT_SRC = "/animation/Ornamento.json";
 const ORNAMENT_IS_HALF = true;
 const ORNAMENT_SPEED = 1;
@@ -288,8 +198,6 @@ function prepareArtwork(anim: LottieAnimation, container: HTMLElement): number {
 
     return stop;
 }
-
-const REPLAY_DELAY_S = 0;
 
 function LottieOrnament({
     src,
@@ -713,11 +621,6 @@ function About() {
                             Vamos Conversar
                         </Button>
                     </Reveal>
-                    {/* <Rule color={RED} delay={0.08} />
-
-                    <Reveal className="flex items-center justify-between py-5 lg:py-6 px-2 sm:px-4" delay={0.05}>
-                        <Text as="span" className="font-semibold text-sm">Sobre</Text>
-                    </Reveal> */}
                     <Rule color={RED} delay={0.08} />
 
                     <Reveal className="flex items-center justify-between py-5 lg:py-6 px-2 sm:px-4" delay={0.05}>
@@ -745,9 +648,7 @@ function About() {
                             </div>
                         </div>
 
-                        <StampBurst className="h-28 w-28 shrink-0">
-                            <RotatingStamp paused={false} />
-                        </StampBurst>
+                        <StampBurst className="h-28 w-28 shrink-0" />
                     </Reveal>
                     <Rule color={RED} delay={0.08} />
                 </div>
@@ -814,8 +715,6 @@ function Projects() {
             className="relative overflow-hidden flex flex-col items-center px-5 py-14 lg:py-24 lg:min-h-[80vh] lg:justify-center"
             style={{ backgroundColor: BG }}
         >
-            {/* Título + estrela: à esquerda no mobile/tablet, à direita no desktop.
-                A estrela é o único elemento animado desta seção. */}
             <div className="relative max-w-[540px] text-center">
                 <div className="relative inline-block mb-5">
                     <motion.img

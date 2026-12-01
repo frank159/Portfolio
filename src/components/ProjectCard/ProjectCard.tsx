@@ -37,18 +37,16 @@ export default function ProjectCard({
           tabIndex={-1}
           aria-hidden
           disabled={!canOpen}
-          className={`relative block aspect-[8/5] w-full overflow-hidden ${
-            canOpen ? "cursor-pointer" : "cursor-default"
-          }`}
+          className={`relative block aspect-[8/5] w-full overflow-hidden ${canOpen ? "cursor-pointer" : "cursor-default"
+            }`}
         >
           <Image
             src={image}
             alt=""
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-            className={`object-cover transition-transform duration-500 ${
-              canOpen ? "group-hover:scale-[1.03]" : ""
-            }`}
+            className={`object-cover transition-transform duration-500 ${canOpen ? "group-hover:scale-[1.03]" : ""
+              }`}
           />
         </button>
 
@@ -58,9 +56,8 @@ export default function ProjectCard({
             onClick={openModal}
             disabled={!canOpen}
             aria-haspopup={canOpen ? "dialog" : undefined}
-            className={`flex flex-1 items-center gap-2 px-3 py-2 text-left ${
-              canOpen ? "cursor-pointer" : "cursor-default"
-            }`}
+            className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left ${canOpen ? "cursor-pointer" : "cursor-default"
+              }`}
           >
             <Image
               src="/imgs/StarMini.png"
@@ -69,7 +66,13 @@ export default function ProjectCard({
               height={20}
               className="shrink-0"
             />
-            <span>{name}</span>
+            <span
+              className="min-w-0 truncate"
+              style={{ fontFamily: "Arial, sans-serif" }}
+              title={name}
+            >
+              <span style={{ fontFamily: "var(--font-google-sans-flex)" }}>{name}</span>
+            </span>
           </button>
 
           {siteHref && (

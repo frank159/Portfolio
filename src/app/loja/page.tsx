@@ -5,6 +5,7 @@ import Link from "next/link";
 import Olho from "../../components/Olho/Olho";
 import Text from "@/src/components/Text/Text";
 import TelaCheia from "@/src/components/TelaCheia/TelaCheia";
+import StampBurst from "@/src/components/StampBurst/StampBurst";
 
 const titulo = Anton_SC({ subsets: ["latin"], weight: "400" });
 const texto = Figtree({ subsets: ["latin"] });
@@ -55,13 +56,12 @@ export default function Loja() {
         </Link>
       </div>
 
-      <Image
-        src="/logo/logoCarimbo.png"
-        alt=""
-        width={640}
-        height={639}
-        className="pointer-events-none absolute -bottom-16 -right-16 -z-10 h-auto w-44 animate-spin [animation-duration:40s] motion-reduce:animate-none md:-bottom-24 md:-right-24 md:w-80"
-      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 right-0 -z-10 size-[clamp(11rem,40vmin,20rem)] translate-x-[30%] translate-y-[30%]"
+      >
+        <StampBurst className="h-full w-full" />
+      </div>
     </TelaCheia>
   );
 }

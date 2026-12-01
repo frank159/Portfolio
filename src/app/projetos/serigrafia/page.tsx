@@ -319,22 +319,22 @@ export default function Serigrafia() {
                     <StarLine side="grow" className="-mr-4 flex-1 lg:-mr-[6.5vw]" />
                 </Reveal>
 
-                <div className="flex flex-col lg:grid lg:grid-cols-4 lg:items-start lg:gap-x-[7.85%] lg:gap-y-[100px]">
+                <div className="flex flex-col lg:grid lg:grid-cols-4 lg:items-stretch lg:gap-x-[7.85%] lg:gap-y-[100px]">
                     {techniques.map((technique, i) => (
                         <article
                             key={technique.title}
-                            className={`${technique.mobileOrder ?? ""} lg:order-none`}
+                            className={`${technique.mobileOrder ?? ""} lg:order-none lg:h-full`}
                         >
                             {i > 0 && <StarDivider className="lg:hidden" />}
 
                             <div
                                 className={
                                     "image" in technique
-                                        ? "pt-10 lg:pt-0"
-                                        : "py-10 lg:py-0"
+                                        ? "pt-10 lg:flex lg:h-full lg:flex-col lg:pt-0"
+                                        : "py-10 lg:flex lg:h-full lg:flex-col lg:py-0"
                                 }
                             >
-                                <div className="text-center lg:min-h-[103px] lg:border-l-2 lg:border-black/15 lg:pl-[22px] lg:text-left">
+                                <div className="text-center lg:min-h-[103px] lg:flex-1 lg:border-l-2 lg:border-black/15 lg:pl-[22px] lg:text-left">
                                     <Title
                                         as="h3"
                                         font="nunito"

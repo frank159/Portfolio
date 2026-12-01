@@ -6,14 +6,18 @@ import {
     useEffect,
     useRef,
     useState,
-    type ReactNode,
 } from "react";
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { CSSPropertiesWithVars } from "styled-components/dist/types";
 
-/* ==========================================================================
-   FOGOS DO CARIMBO (100% Original + Performance Otimizada)
-   ========================================================================== */
+const STAMP_SRC = "/logo/logoCarimbo.png";
+const STAMP_CENTER = 76;
+const STAMP_FEATHER = 1.5;
 
+const centerMask = `radial-gradient(circle closest-side, #000 ${STAMP_CENTER}%, transparent ${STAMP_CENTER + STAMP_FEATHER}%)`;
+const ringMask = `radial-gradient(circle closest-side, transparent ${STAMP_CENTER}%, #000 ${STAMP_CENTER + STAMP_FEATHER}%)`;
+
+const BASE_SIZE = 112;
 const RED = "#8b0000";
 const BLUE = "#5a7a8a";
 
@@ -270,11 +274,50 @@ const BurstLayer = memo(function BurstLayer({ burst }: { burst: Burst }) {
     );
 });
 
+function RotatingStamp({ paused }: { paused: boolean }) {
+    const layer: CSSPropertiesWithVars = {
+        backgroundImage: `url(${STAMP_SRC})`,
+        backgroundSize: "contain",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+    };
+
+    return (
+        <div
+            role="img"
+            aria-label="Carimbo Guará Estúdio"
+            className="relative h-full w-full p-2"
+        >
+            <div className="relative h-full w-full">
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0"
+                    style={{
+                        ...layer,
+                        maskImage: centerMask,
+                        WebkitMaskImage: centerMask,
+                    }}
+                />
+
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0 animate-[spin_15s_linear_infinite] motion-reduce:animate-none"
+                    style={{
+                        ...layer,
+                        maskImage: ringMask,
+                        WebkitMaskImage: ringMask,
+                        animationPlayState: paused ? "paused" : "running",
+                    }}
+                />
+            </div>
+        </div>
+    );
+}
+
+
 export default function StampBurst({
-    children,
     className = "h-28 w-28",
 }: {
-    children: ReactNode;
     className?: string;
 }) {
     const reduceMotion = useReducedMotion();
@@ -282,6 +325,22 @@ export default function StampBurst({
     const [bursts, setBursts] = useState<Burst[]>([]);
     const idRef = useRef(0);
     const timersRef = useRef<number[]>([]);
+
+    const rootRef = useRef<HTMLDivElement>(null);
+    const [scale, setScale] = useState(1);
+
+    useEffect(() => {
+        const el = rootRef.current;
+        if (!el) return;
+
+        const observer = new ResizeObserver(([entry]) => {
+            const { width, height } = entry.contentRect;
+            setScale(Math.min(width, height) / BASE_SIZE);
+        });
+
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         const timers = timersRef.current;
@@ -306,7 +365,7 @@ export default function StampBurst({
     }, [reduceMotion, controls]);
 
     return (
-        <div className={`relative select-none ${className}`}>
+        <div ref={rootRef} className={`relative select-none ${className}`}>
             <button
                 type="button"
                 onClick={fire}
@@ -315,13 +374,23 @@ export default function StampBurst({
                 style={{ outlineColor: BLUE }}
             >
                 <motion.span animate={controls} className="block h-full w-full">
-                    {children}
+                    <RotatingStamp paused={false} />
                 </motion.span>
             </button>
 
-            {bursts.map((b) => (
-                <BurstLayer key={b.id} burst={b} />
-            ))}
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10"
+                style={{
+                    width: BASE_SIZE,
+                    height: BASE_SIZE,
+                    transform: `translate(-50%, -50%) scale(${scale})`,
+                }}
+            >
+                {bursts.map((b) => (
+                    <BurstLayer key={b.id} burst={b} />
+                ))}
+            </span>
         </div>
     );
 }

@@ -42,6 +42,16 @@ html.has-custom-cursor select {
   -webkit-font-variant-ligatures: none;
 }
 
+@font-face {
+  font-family: "ReticenciasFix";
+  src: local("Arial");
+  unicode-range: U+2026; /* apenas o caractere … */
+}
+
+.fonte-card {
+  font-family: "ReticenciasFix", var(--font-sua-fonte), sans-serif;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
