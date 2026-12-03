@@ -1,15 +1,5 @@
 import { z } from "zod";
 
-export const REASONS = [
-    "Website / Landing page",
-    "Design gráfico",
-    "Serigrafia",
-    "Tecnologia (jogos e aplicativos)",
-    "Outro",
-] as const;
-
-export const SOURCES = ["Instagram", "Behance", "GitHub", "Google", "Indicação", "Outro"] as const;
-
 export const MESSAGE_MIN = 10;
 export const MESSAGE_MAX = 2000;
 
@@ -76,16 +66,10 @@ export const contactSchema = z.object({
         .min(1, "Descreva sua necessidade.")
         .min(MESSAGE_MIN, `Conte um pouco mais (mínimo de ${MESSAGE_MIN} caracteres).`)
         .max(MESSAGE_MAX, `Máximo de ${MESSAGE_MAX} caracteres.`),
-    motivo: z.enum(REASONS, {
-        error: (issue) => issue.input === undefined
-            ? "Selecione um motivo."
-            : "Selecione um motivo válido.",
-    }),
-    origem: z.enum(SOURCES, {
-        error: (issue) => issue.input === undefined
-            ? "Selecione uma origem."
-            : "Selecione uma origem válida.",
-    }),
+    // As opções são carregadas de /public/opcoes no CRM. A API continua sendo
+    // responsável por validar se os nomes enviados correspondem a opções ativas.
+    motivo: z.string().trim().min(1, "Selecione um motivo.").max(120, "Motivo muito longo."),
+    origem: z.string().trim().min(1, "Selecione como nos conheceu.").max(120, "Origem muito longa."),
 });
 
 export type ContactData = z.infer<typeof contactSchema>;

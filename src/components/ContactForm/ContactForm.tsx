@@ -11,15 +11,14 @@ import {
     type ReactNode,
 } from "react";
 import Text from "@/src/components/Text/Text";
+import Script from "next/script";
 import {
-    REASONS,
-    SOURCES,
     formatPhone,
     normalizePhoneDigits,
     validateContact,
     type FieldErrors,
 } from "@/src/lib/contact-schema";
-import { ApiError, enviarLead, iniciarSessao, registrarEvento } from "@/src/lib/crm-api";
+import { ApiError, carregarOpcoes, recarregarOpcoes, enviarLead, iniciarSessao, registrarEvento, type Opcao } from "@/src/lib/crm-api";
 
 const BLUE = "#5a7a8a";
 const RED = "#8b0000";
@@ -33,6 +32,29 @@ const MAX_TOTAL_SIZE = MAX_TOTAL_SIZE_MB * 1024 * 1024;
 
 const CONSENT_ERROR = "Para enviar, é preciso aceitar o uso dos seus dados.";
 const GENERIC_ERROR = "Não foi possível enviar agora. Tente novamente ou chame no WhatsApp.";
+
+// O provedor é configurado no build do Portfólio. O segredo do CAPTCHA fica somente na API.
+const CAPTCHA_PROVIDER = (process.env.NEXT_PUBLIC_CRM_CAPTCHA_PROVIDER ?? "none").toLowerCase();
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+
+type TurnstileOptions = {
+    sitekey: string;
+    theme?: "light" | "dark" | "auto";
+    callback: (token: string) => void;
+    "expired-callback"?: () => void;
+    "error-callback"?: () => void;
+    "timeout-callback"?: () => void;
+};
+
+declare global {
+    interface Window {
+        turnstile?: {
+            render: (container: HTMLElement, options: TurnstileOptions) => string;
+            reset: (widgetId?: string) => void;
+            remove: (widgetId: string) => void;
+        };
+    }
+}
 
 /** Ordem visual dos campos (usada para focar o primeiro com erro). */
 const FIELD_ORDER = ["nome", "email", "telefone", "motivo", "origem", "mensagem"] as const;
@@ -111,6 +133,8 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
     const formRef = useRef<HTMLFormElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const consentRef = useRef<HTMLInputElement>(null);
+    const captchaContainerRef = useRef<HTMLDivElement>(null);
+    const captchaWidgetIdRef = useRef<string | null>(null);
     const startedRef = useRef(false);
     const [files, setFiles] = useState<File[]>([]);
     const [fileError, setFileError] = useState<string | null>(null);
@@ -118,6 +142,14 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
     const [phone, setPhone] = useState("");
     const [motivo, setMotivo] = useState("");
     const [origem, setOrigem] = useState("");
+    const [motivos, setMotivos] = useState<Opcao[]>([]);
+    const [origens, setOrigens] = useState<Opcao[]>([]);
+    const [opcoesCarregando, setOpcoesCarregando] = useState(true);
+    const [opcoesErro, setOpcoesErro] = useState<string | null>(null);
+    const [captchaToken, setCaptchaToken] = useState("");
+    const [captchaCarregado, setCaptchaCarregado] = useState(false);
+    const [captchaErroScript, setCaptchaErroScript] = useState(false);
+    const [captchaErro, setCaptchaErro] = useState<string | null>(null);
     const [consent, setConsent] = useState(false);
     const [consentError, setConsentError] = useState<string | null>(null);
     const [errors, setErrors] = useState<FieldErrors>({});
@@ -127,7 +159,56 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
     /* Garante a sessão do visitante (UTMs, referrer). Se o <CrmTracking /> já criou, reaproveita. */
     useEffect(() => {
         void iniciarSessao();
+        let ativo = true;
+        void carregarOpcoes()
+            .then((dados) => {
+                if (!ativo) return;
+                const listaMotivos = dados.motivos.filter((item) => item.nome?.trim());
+                const listaOrigens = dados.origens.filter((item) => item.nome?.trim());
+                setMotivos(listaMotivos);
+                setOrigens(listaOrigens);
+                setOpcoesErro(listaMotivos.length && listaOrigens.length
+                    ? null
+                    : "O formulário ainda não possui motivos ou origens ativos. Entre em contato com a equipe.");
+            })
+            .catch((erro: unknown) => {
+                if (!ativo) return;
+                setOpcoesErro(erro instanceof Error ? erro.message : "Não foi possível carregar as opções do formulário.");
+            })
+            .finally(() => { if (ativo) setOpcoesCarregando(false); });
+        return () => { ativo = false; };
     }, []);
+
+    useEffect(() => {
+        if (CAPTCHA_PROVIDER !== "turnstile" || !TURNSTILE_SITE_KEY || !captchaCarregado || !captchaContainerRef.current) return;
+        if (!window.turnstile) {
+            setCaptchaErro("O serviço de verificação não foi carregado. Verifique sua conexão e tente novamente.");
+            return;
+        }
+        if (captchaWidgetIdRef.current) return;
+        try {
+            captchaWidgetIdRef.current = window.turnstile.render(captchaContainerRef.current, {
+                sitekey: TURNSTILE_SITE_KEY,
+                theme: "light",
+                callback: (token) => { setCaptchaToken(token); setCaptchaErro(null); },
+                "expired-callback": () => { setCaptchaToken(""); setCaptchaErro("A verificação expirou. Faça a verificação novamente."); },
+                "error-callback": () => { setCaptchaToken(""); setCaptchaErro("Não foi possível concluir a verificação. Tente novamente."); },
+                "timeout-callback": () => { setCaptchaToken(""); setCaptchaErro("A verificação demorou demais. Tente novamente."); },
+            });
+        } catch {
+            setCaptchaErro("Não foi possível iniciar a verificação. Confira a chave pública e o domínio cadastrado no Cloudflare.");
+        }
+        return () => {
+            const id = captchaWidgetIdRef.current;
+            captchaWidgetIdRef.current = null;
+            if (id && window.turnstile) window.turnstile.remove(id);
+        };
+    }, [captchaCarregado]);
+
+    const resetCaptcha = () => {
+        setCaptchaToken("");
+        if (captchaWidgetIdRef.current && window.turnstile) window.turnstile.reset(captchaWidgetIdRef.current);
+    };
 
     /* Se o arquivo for solto fora da área, o navegador abriria o arquivo e o formulário preenchido seria perdido. */
     useEffect(() => {
@@ -256,6 +337,23 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
         const form = e.currentTarget;
         const result = validateContact(readValues(form));
         const missingConsent = !consent;
+        const captchaAtivo = CAPTCHA_PROVIDER !== "none";
+        const captchaConfiguracaoInvalida = captchaAtivo && (CAPTCHA_PROVIDER !== "turnstile" || !TURNSTILE_SITE_KEY);
+        if (opcoesCarregando || opcoesErro || !motivos.length || !origens.length) {
+            setStatus("error");
+            setErrorMessage(opcoesErro ?? "As opções do formulário ainda não estão disponíveis. Atualize a página e tente novamente.");
+            return;
+        }
+        if (captchaConfiguracaoInvalida) {
+            setStatus("error");
+            setErrorMessage("A verificação de segurança do formulário não está configurada corretamente. Entre em contato pelo WhatsApp.");
+            return;
+        }
+        if (CAPTCHA_PROVIDER === "turnstile" && !captchaToken) {
+            setCaptchaErro("Conclua a verificação de segurança antes de enviar.");
+            setStatus("idle");
+            return;
+        }
         if (!result.success || missingConsent) {
             setErrors(result.success ? {} : result.errors);
             setConsentError(missingConsent ? CONSENT_ERROR : null);
@@ -284,6 +382,7 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
                 if (values.motivo) body.set("motivo", values.motivo);
                 if (values.origem) body.set("origem", values.origem);
                 files.forEach((file) => body.append("arquivos", file));
+                if (captchaToken) body.set("cf-turnstile-response", captchaToken);
                 await onSubmit(body);
             } else {
                 await enviarLead({
@@ -298,7 +397,7 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
                     // pelo autofill do navegador); a crm-api.ts o envia para a API como "website".
                     website: String(new FormData(form).get("cf_isca") ?? ""),
                     arquivos: files,
-                });
+                }, captchaToken || undefined);
             }
             setStatus("success");
             form.reset();
@@ -308,7 +407,10 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
             setOrigem("");
             setConsent(false);
             setFileError(null);
+            resetCaptcha();
         } catch (err) {
+            // Tokens Turnstile são de uso único; gere outro após qualquer tentativa de envio.
+            resetCaptcha();
             if (err instanceof ApiError) {
                 const hasFieldErrors = Object.keys(err.campos).length > 0;
                 if (hasFieldErrors || err.consentimento) {
@@ -417,15 +519,16 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
                             id="cf-motivo"
                             name="motivo"
                             required
+                            disabled={opcoesCarregando || motivos.length === 0}
                             value={motivo}
                             onChange={(e) => setMotivo(e.target.value)}
                             data-empty={motivo === ""}
                             className={`${fieldBase} appearance-none pr-10 data-[empty=true]:text-[#5a7a8a]`}
                             {...a11y("motivo")}
                         >
-                            <option value="" className="text-[#5a7a8a]">Motivo do contato*</option>
-                            {REASONS.map((r) => (
-                                <option key={r} value={r} className="text-black">{r}</option>
+                            <option value="" className="text-[#5a7a8a]">{opcoesCarregando ? "Carregando motivos…" : "Motivo do contato*"}</option>
+                            {motivos.map((item) => (
+                                <option key={item.id} value={item.nome} className="text-black">{item.nome}</option>
                             ))}
                         </select>
                         <SelectArrow />
@@ -440,15 +543,16 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
                             id="cf-origem"
                             name="origem"
                             required
+                            disabled={opcoesCarregando || origens.length === 0}
                             value={origem}
                             onChange={(e) => setOrigem(e.target.value)}
                             data-empty={origem === ""}
                             className={`${fieldBase} appearance-none pr-10 data-[empty=true]:text-[#5a7a8a]`}
                             {...a11y("origem")}
                         >
-                            <option value="" className="text-[#5a7a8a]">Como nos conheceu*</option>
-                            {SOURCES.map((s) => (
-                                <option key={s} value={s} className="text-black">{s}</option>
+                            <option value="" className="text-[#5a7a8a]">{opcoesCarregando ? "Carregando origens…" : "Como nos conheceu*"}</option>
+                            {origens.map((item) => (
+                                <option key={item.id} value={item.nome} className="text-black">{item.nome}</option>
                             ))}
                         </select>
                         <SelectArrow />
@@ -557,6 +661,48 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
                 </div>
             </div>
 
+            {opcoesErro && (
+                <div className="lg:col-span-2 border border-[#8b0000] p-3 text-sm text-[#8b0000]" role="alert">
+                    Não foi possível carregar os motivos e origens do CRM. {opcoesErro}
+                    <button type="button" className="ml-2 underline" onClick={() => {
+                        setOpcoesCarregando(true); setOpcoesErro(null);
+                        void recarregarOpcoes().then((dados) => {
+                            const listaMotivos = dados.motivos.filter((item) => item.nome?.trim());
+                            const listaOrigens = dados.origens.filter((item) => item.nome?.trim());
+                            setMotivos(listaMotivos);
+                            setOrigens(listaOrigens);
+                            setOpcoesErro(listaMotivos.length && listaOrigens.length ? null : "O formulário ainda não possui motivos ou origens ativos.");
+                        }).catch((erro: unknown) => setOpcoesErro(erro instanceof Error ? erro.message : "Falha ao carregar opções."))
+                          .finally(() => setOpcoesCarregando(false));
+                    }}>Tentar novamente</button>
+                </div>
+            )}
+
+            {CAPTCHA_PROVIDER === "turnstile" && (
+                <div className="lg:col-span-2 flex flex-col gap-2">
+                    <Text as="span" className="text-[13px] font-semibold text-[#5a7a8a]">Verificação de segurança</Text>
+                    {TURNSTILE_SITE_KEY ? (
+                        <>
+                            <Script
+                                id="cloudflare-turnstile"
+                                src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+                                strategy="afterInteractive"
+                                onLoad={() => setCaptchaCarregado(true)}
+                                onError={() => setCaptchaErroScript(true)}
+                            />
+                            <div ref={captchaContainerRef} className="min-h-[65px]" />
+                            {captchaErroScript && <p className="text-sm text-[#8b0000]" role="alert">Não foi possível carregar a verificação. Desative bloqueadores para este site ou tente novamente.</p>}
+                        </>
+                    ) : (
+                        <p className="text-sm text-[#8b0000]" role="alert">O CAPTCHA está habilitado no site, mas falta configurar NEXT_PUBLIC_TURNSTILE_SITE_KEY.</p>
+                    )}
+                    {captchaErro && <p className="text-sm text-[#8b0000]" role="alert">{captchaErro}</p>}
+                </div>
+            )}
+            {CAPTCHA_PROVIDER !== "none" && CAPTCHA_PROVIDER !== "turnstile" && (
+                <p className="lg:col-span-2 text-sm text-[#8b0000]" role="alert">O provedor CAPTCHA configurado ({CAPTCHA_PROVIDER}) ainda não está integrado neste formulário. Configure Turnstile ou deixe desativado durante a homologação.</p>
+            )}
+
             {/* Aceite LGPD: a API recusa o envio sem ele (EXIGIR_CONSENTIMENTO=true) */}
             <div className="lg:col-span-2">
                 <label className="flex cursor-pointer items-start gap-3 font-sans text-[13px] leading-snug font-medium text-[#5a7a8a]">
@@ -582,7 +728,7 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-4 lg:col-span-2 lg:-mt-1">
-                <button type="submit" disabled={status === "sending"} className={buttonBase}>
+                <button type="submit" disabled={status === "sending" || opcoesCarregando || !!opcoesErro || !motivos.length || !origens.length} className={buttonBase}>
                     {status === "sending" ? "Enviando..." : "Enviar formulário"}
                 </button>
 

@@ -187,6 +187,12 @@ export function carregarOpcoes(): Promise<Opcoes> {
     return opcoesEmCache;
 }
 
+/** Invalida o cache para permitir nova consulta quando a equipe atualiza motivos/origens no CRM. */
+export function recarregarOpcoes(): Promise<Opcoes> {
+    opcoesEmCache = null;
+    return carregarOpcoes();
+}
+
 /* ------------------------------------------------------- sessão e eventos */
 
 let sessaoEmAndamento: Promise<number | null> | null = null;
@@ -260,7 +266,7 @@ export async function registrarEvento(tipo: TipoEvento, pagina?: string): Promis
 /* ------------------------------------------------------------------ envio */
 
 /** Envia o formulário (POST /public/leads, multipart). Lança ApiError se a API recusar. */
-export async function enviarLead(d: DadosLead): Promise<{ lead_id: number | null; mensagem: string }> {
+export async function enviarLead(d: DadosLead, captchaToken?: string): Promise<{ lead_id: number | null; mensagem: string }> {
     let opcoes: Opcoes;
     try {
         opcoes = await carregarOpcoes();
@@ -305,6 +311,8 @@ export async function enviarLead(d: DadosLead): Promise<{ lead_id: number | null
     d.arquivos.forEach((f) => corpo.append("arquivos", f));
 
     // Sem Content-Type: o navegador monta o multipart com o boundary. Sem limite de tempo (anexos grandes).
-    const res = await chamar("/public/leads", { method: "POST", body: corpo });
+    const headers: Record<string, string> = {};
+    if (captchaToken) headers["X-Captcha-Token"] = captchaToken;
+    const res = await chamar("/public/leads", { method: "POST", body: corpo, headers });
     return (await res.json()) as { lead_id: number | null; mensagem: string };
 }
