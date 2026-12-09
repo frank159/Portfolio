@@ -673,14 +673,13 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
                             setOrigens(listaOrigens);
                             setOpcoesErro(listaMotivos.length && listaOrigens.length ? null : "O formulário ainda não possui motivos ou origens ativos.");
                         }).catch((erro: unknown) => setOpcoesErro(erro instanceof Error ? erro.message : "Falha ao carregar opções."))
-                          .finally(() => setOpcoesCarregando(false));
+                            .finally(() => setOpcoesCarregando(false));
                     }}>Tentar novamente</button>
                 </div>
             )}
 
             {CAPTCHA_PROVIDER === "turnstile" && (
-                <div className="lg:col-span-2 flex flex-col gap-2">
-                    <Text as="span" className="text-[13px] font-semibold text-[#5a7a8a]">Verificação de segurança</Text>
+                <div className="lg:col-span-2">
                     {TURNSTILE_SITE_KEY ? (
                         <>
                             <Script
@@ -690,17 +689,32 @@ export default function ContactForm({ onSubmit, className }: ContactFormProps) {
                                 onLoad={() => setCaptchaCarregado(true)}
                                 onError={() => setCaptchaErroScript(true)}
                             />
-                            <div ref={captchaContainerRef} className="min-h-[65px]" />
-                            {captchaErroScript && <p className="text-sm text-[#8b0000]" role="alert">Não foi possível carregar a verificação. Desative bloqueadores para este site ou tente novamente.</p>}
+
+                            <div ref={captchaContainerRef} />
+
+                            {captchaErroScript && (
+                                <p
+                                    className="text-sm text-[#8b0000]"
+                                    role="alert"
+                                >
+                                    Não foi possível carregar a verificação.
+                                    Verifique sua conexão e tente novamente.
+                                </p>
+                            )}
                         </>
                     ) : (
-                        <p className="text-sm text-[#8b0000]" role="alert">O CAPTCHA está habilitado no site, mas falta configurar NEXT_PUBLIC_TURNSTILE_SITE_KEY.</p>
+                        <p className="text-sm text-[#8b0000]" role="alert">
+                            O CAPTCHA está habilitado, mas falta configurar
+                            NEXT_PUBLIC_TURNSTILE_SITE_KEY.
+                        </p>
                     )}
-                    {captchaErro && <p className="text-sm text-[#8b0000]" role="alert">{captchaErro}</p>}
+
+                    {captchaErro && (
+                        <p className="text-sm text-[#8b0000]" role="alert">
+                            {captchaErro}
+                        </p>
+                    )}
                 </div>
-            )}
-            {CAPTCHA_PROVIDER !== "none" && CAPTCHA_PROVIDER !== "turnstile" && (
-                <p className="lg:col-span-2 text-sm text-[#8b0000]" role="alert">O provedor CAPTCHA configurado ({CAPTCHA_PROVIDER}) ainda não está integrado neste formulário. Configure Turnstile ou deixe desativado durante a homologação.</p>
             )}
 
             {/* Aceite LGPD: a API recusa o envio sem ele (EXIGIR_CONSENTIMENTO=true) */}
