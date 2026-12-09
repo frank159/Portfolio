@@ -112,11 +112,6 @@ export default function Contact({ profile }: ContactProps) {
                     >
                         Contato
                     </Title>
-
-                    <span className="absolute left-50 bottom-[90%] sm:bottom-[110%] ml-3 sm:-ml-1 translate-y-2 origin-bottom-left rotate-12 sm:rotate-0 scale-60 whitespace-nowrap text-left font-beth-ellen text-[26px] sm:text-[34px] leading-[1.45] sm:leading-none text-[#7D0103]">
-                        <span className="block sm:inline">Manda um</span>{" "}
-                        <span className="block pl-7 sm:inline sm:pl-0">oi! :)</span>
-                    </span>
                 </div>
 
                 <p className="mt-3 font-sans text-[15px] leading-snug">
