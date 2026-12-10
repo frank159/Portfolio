@@ -68,8 +68,8 @@ export default function WebDesign() {
         </h1>
       </section>
 
-      <section className="px-5 pb-20 md:px-16">
-        <div className="max-w-[1500px] text-[15px] leading-[18px] md:flex md:flex-col md:gap-5 md:border-l md:border-[#8b0000] md:py-2 md:pl-2">
+      <section className="px-5 pb-20 md:px-56">
+        <div className="max-w-[1500px] text-[15px] leading-[18px] md:flex md:flex-col md:gap-5 md:border-l md:border-[#8b0000] md:py-4 md:pl-2">
           <div className="flex flex-col gap-5 md:contents">
             <Text>
               Seu site é mais do que
@@ -80,9 +80,9 @@ export default function WebDesign() {
             <Text>
               A presença online é indispensável e garantir
               para seus clientes uma vitrine do seu trabalho como um website te
-              coloca em grande vantagem no seu segmento. <a className="text-[#5b7a8c] underline hover:no-underline">A pesquisa por
-                profissionais e lugares no Google ainda hoje continua sendo maior
-                do que qualquer outro meio.</a>
+              coloca em grande vantagem no seu segmento. A pesquisa por
+              profissionais e lugares no Google ainda hoje continua sendo maior
+              do que qualquer outro meio.|
             </Text>
             <Text className="md:order-1">
               Nossos códigos não são feitos com IA, WordPress ou Vibe Coding.
@@ -111,7 +111,7 @@ export default function WebDesign() {
         </div>
       </section>
 
-      <section className="relative px-6 py-32 lg:px-[70px]">
+      <section className="relative px-6 py-12 lg:px-[70px]">
         <Title
           as="h1"
           className="mb-8 font-display text-5xl text-black/[0.12] [font-variant-caps:small-caps] lg:mb-16 lg:text-[64px]"

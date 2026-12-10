@@ -602,7 +602,7 @@ function About() {
                     </Text>
                     <Text>
                         Administrada por Vitória Carvalho, designer e também serígrafa há mais de 8 anos, e por
-                        Frank Castro F., Desenvolvedor Full stack e entusiasta de Game Design / Game Development,
+                        Frank Castro F., Desenvolvedor Full stack e entusiasta a Game Design / Game Development,
                         temos como objetivo unir os dois mundos, arte física e digital, feita por mãos humanas.
                     </Text>
                     <Text className="lg:pt-4 text-[#5a7a8a]">Estamos em Curitiba/PR, a Capital do Design. ;)</Text>
