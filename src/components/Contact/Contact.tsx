@@ -63,7 +63,7 @@ function ProfileBlock({ profile }: { profile: ContactProfile }) {
 function FormHint() {
     return (
         <div className="relative mt-8 hidden w-max lg:ml-[46%] lg:block">
-            <p className="-rotate-[8deg] origin-left whitespace-nowrap font-beth-ellen text-[24px] leading-[1.6] text-[#7D0103]">
+            <p className="-rotate-[8deg] origin-left whitespace-nowrap font-beth-ellen text-[20px] leading-[1.6] text-[#7D0103]">
                 Para adiantar seu
                 <br />
                 atendimento, preencha o
@@ -135,7 +135,7 @@ export default function Contact({ profile }: ContactProps) {
 
             {!hasProfile && (
                 <div className="mt-10 w-full lg:mt-0 lg:min-w-0 lg:flex-1">
-                    <p className="mb-4 font-beth-ellen text-[22px] leading-tight text-[#7D0103] lg:hidden">
+                    <p className="mb-4 font-beth-ellen text-[16px) leading-tight text-[#5a7a8a] lg:hidden">
                         Para adiantar seu atendimento, preencha o formulário! :)
                     </p>
                     <ContactForm />
