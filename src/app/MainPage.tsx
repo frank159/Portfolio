@@ -29,7 +29,7 @@ const BLUE = "#5a7a8a";
 const RED = "#8b0000";
 
 const PROJECTS = [
-    { label: "Website", href: "/projetos/webdesing" },
+    { label: "Website", href: "/projetos/webdesign" },
     { label: "Design", href: "/projetos/desing" },
     { label: "Serigrafia", href: "/projetos/serigrafia" },
     { label: "Tecnologia", href: "/projetos/tecnologia" },

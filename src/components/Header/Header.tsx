@@ -20,7 +20,7 @@ function scrollToPageBottom() {
 
 const NAV: NavItem[] = [
   { href: "/", label: "INÍCIO" },
-  { href: "/projetos/webdesing", label: "WEB SITE" },
+  { href: "/projetos/webdesign", label: "WEB SITE" },
   { href: "/projetos/serigrafia", label: "SERIGRAFIA" },
   { href: "/projetos/desing", label: "DESIGN" },
   { href: "/contato", label: "CONTATO", scrollToBottom: true },
