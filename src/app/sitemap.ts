@@ -22,7 +22,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.8,
         },
         {
-            url: `${baseUrl}/projetos/desing`,
+            url: `${baseUrl}/projetos/design`,
+            lastModified: new Date(),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/jogos`,
+            lastModified: new Date(),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/loja`,
             lastModified: new Date(),
             changeFrequency: 'monthly',
             priority: 0.8,

@@ -22,7 +22,8 @@ const NAV: NavItem[] = [
   { href: "/", label: "INÍCIO" },
   { href: "/projetos/webdesign", label: "WEB SITE" },
   { href: "/projetos/serigrafia", label: "SERIGRAFIA" },
-  { href: "/projetos/desing", label: "DESIGN" },
+  { href: "/projetos/design", label: "DESIGN" },
+  { href: "/jogos", label: "JOGOS" },
   { href: "/contato", label: "CONTATO", scrollToBottom: true },
 ];
 

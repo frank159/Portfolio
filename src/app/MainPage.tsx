@@ -30,7 +30,7 @@ const RED = "#8b0000";
 
 const PROJECTS = [
     { label: "Website", href: "/projetos/webdesign" },
-    { label: "Design", href: "/projetos/desing" },
+    { label: "Design", href: "/projetos/design" },
     { label: "Serigrafia", href: "/projetos/serigrafia" },
     { label: "Tecnologia", href: "/projetos/tecnologia" },
 ];
